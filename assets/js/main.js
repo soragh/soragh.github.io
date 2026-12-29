@@ -40,7 +40,7 @@
         clearTimeout(eggResetTimer);
         showEggToast('Opening Mi-Zynyx...');
         setTimeout(function () {
-          window.location.assign(baseUrl + '/mi-zynyx/');
+          window.location.assign(baseUrl + '/minigames/');
         }, 280);
       } else if (eggClicks >= 3) {
         var remaining = 7 - eggClicks;
