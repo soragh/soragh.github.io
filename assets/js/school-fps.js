@@ -50,32 +50,33 @@
   var lookTouch = { id: null, lastX: 0 };
   var touchFiring = false;
 
-  // School floorplan (18 x 14)
-  // 0 = floor, 1 = locker wall, 2 = chalkboard classroom wall, 3 = brick pillar/wall, 4 = exit door
+  // Outdoor school campus yard (18 x 14) confined by perimeter chain-link fences
+  // 0 = courtyard ground, 1 = school facade w/ lit windows, 2 = school brick wall w/ chalk window,
+  // 3 = structural pillar / brick wing, 4 = school double entrance doors, 5 = perimeter chain-link fence
   var MAP = [
-    [3,3,3,3,3,3,3,3,4,4,3,3,3,3,3,3,3,3],
-    [3,0,0,0,0,2,0,0,0,0,0,0,2,0,0,0,0,3],
-    [3,0,0,0,0,2,0,0,0,0,0,0,2,0,0,0,0,3],
-    [3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3],
-    [3,2,2,0,2,1,1,1,0,0,1,1,1,2,0,2,2,3],
-    [3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3],
-    [3,0,0,0,0,0,0,3,0,0,3,0,0,0,0,0,0,3],
-    [4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4],
-    [3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3],
-    [3,2,2,0,2,1,1,1,0,0,1,1,1,2,0,2,2,3],
-    [3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3],
-    [3,0,0,0,0,2,0,0,0,0,0,0,2,0,0,0,0,3],
-    [3,0,0,0,0,2,0,0,0,0,0,0,2,0,0,0,0,3],
-    [3,3,3,3,3,3,3,3,4,4,3,3,3,3,3,3,3,3]
+    [5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5],
+    [5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5],
+    [5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5],
+    [5,0,0,3,1,2,1,4,4,1,2,1,3,0,0,0,0,5],
+    [5,0,0,1,3,3,3,3,3,3,3,3,1,0,0,0,0,5],
+    [5,0,0,2,3,3,3,3,3,3,3,3,2,0,0,0,0,5],
+    [5,0,0,1,3,3,3,3,3,3,3,3,1,0,0,0,0,5],
+    [5,0,0,3,1,2,1,4,4,1,2,1,3,0,0,0,0,5],
+    [5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5],
+    [5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5],
+    [5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5],
+    [5,0,0,3,0,0,0,0,0,0,0,0,3,0,0,0,0,5],
+    [5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5],
+    [5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5]
   ];
   var MAP_H = MAP.length;
   var MAP_W = MAP[0].length;
 
   var SPAWN_POINTS = [
-    { x: 2.5, y: 2.0 }, { x: 15.5, y: 2.0 },
-    { x: 2.5, y: 12.0 }, { x: 15.5, y: 12.0 },
-    { x: 1.5, y: 7.0 }, { x: 16.5, y: 7.0 },
-    { x: 8.5, y: 1.5 }, { x: 9.5, y: 12.5 }
+    { x: 1.6, y: 1.8 }, { x: 16.2, y: 1.8 },
+    { x: 1.6, y: 12.2 }, { x: 16.2, y: 12.2 },
+    { x: 1.5, y: 6.5 }, { x: 16.5, y: 6.5 },
+    { x: 8.5, y: 1.6 }, { x: 9.5, y: 12.4 }
   ];
 
   // Procedural offscreen school wall textures (64x64)
@@ -90,84 +91,121 @@
 
   var TEX = {
     1: createTexture(function (g) {
-      // School locker corridor wall
-      g.fillStyle = '#202833';
-      g.fillRect(0, 0, 64, 64);
-      g.fillStyle = '#182029';
-      g.fillRect(0, 0, 64, 14);
-      for (var i = 0; i < 4; i++) {
-        var lx = i * 16 + 1;
-        g.fillStyle = '#2a3848';
-        g.fillRect(lx, 14, 14, 46);
-        g.strokeStyle = '#111720';
-        g.lineWidth = 1;
-        g.strokeRect(lx + 0.5, 14.5, 13, 45);
-        // Locker vents
-        g.fillStyle = '#0e141b';
-        g.fillRect(lx + 3, 20, 8, 2);
-        g.fillRect(lx + 3, 24, 8, 2);
-        g.fillRect(lx + 3, 28, 8, 2);
-        // Handle
-        g.fillStyle = '#d4a33b';
-        g.fillRect(lx + 10, 38, 2, 5);
-      }
-      g.fillStyle = '#141920';
-      g.fillRect(0, 60, 64, 4);
-    }),
-    2: createTexture(function (g) {
-      // Classroom plaster wall + chalkboard
-      g.fillStyle = '#2c3138';
-      g.fillRect(0, 0, 64, 64);
-      g.fillStyle = '#1f2329';
-      g.fillRect(0, 44, 64, 20);
-      // Chalkboard
-      g.fillStyle = '#17302a';
-      g.fillRect(6, 12, 52, 28);
-      g.strokeStyle = '#5c4632';
-      g.lineWidth = 2;
-      g.strokeRect(6, 12, 52, 28);
-      // Faint chalk marks
-      g.strokeStyle = 'rgba(235, 245, 240, 0.35)';
-      g.lineWidth = 1;
-      g.beginPath();
-      g.moveTo(12, 21); g.lineTo(36, 21);
-      g.moveTo(12, 27); g.lineTo(28, 27);
-      g.moveTo(12, 33); g.lineTo(44, 33);
-      g.stroke();
-    }),
-    3: createTexture(function (g) {
-      // Dark school brick wall
-      g.fillStyle = '#1b1d23';
+      // School exterior brick facade with glowing/dark windows
+      g.fillStyle = '#252124';
       g.fillRect(0, 0, 64, 64);
       for (var row = 0; row < 8; row++) {
         var offset = (row % 2) * 8;
         for (var col = -1; col < 5; col++) {
-          g.fillStyle = ((row + col) % 3 === 0) ? '#2b282b' : '#252429';
+          g.fillStyle = ((row + col) % 3 === 0) ? '#322a2a' : '#2a2426';
           g.fillRect(col * 16 + offset + 1, row * 8 + 1, 14, 6);
         }
       }
+      // Concrete cornice & sill
+      g.fillStyle = '#3b424d';
+      g.fillRect(0, 0, 64, 7);
+      g.fillRect(0, 56, 64, 8);
+      // School windows (one faintly lit amber, one dark)
+      g.fillStyle = '#18222d';
+      g.fillRect(7, 14, 21, 28);
+      g.fillStyle = 'rgba(240, 180, 41, 0.34)';
+      g.fillRect(36, 14, 21, 28);
+      g.strokeStyle = '#475569';
+      g.lineWidth = 2;
+      g.strokeRect(7, 14, 21, 28);
+      g.strokeRect(36, 14, 21, 28);
+      g.beginPath();
+      g.moveTo(17.5, 14); g.lineTo(17.5, 42);
+      g.moveTo(7, 28); g.lineTo(28, 28);
+      g.moveTo(46.5, 14); g.lineTo(46.5, 42);
+      g.moveTo(36, 28); g.lineTo(57, 28);
+      g.stroke();
+    }),
+    2: createTexture(function (g) {
+      // School brick exterior with shuttered side window & drainpipe
+      g.fillStyle = '#232024';
+      g.fillRect(0, 0, 64, 64);
+      for (var r = 0; r < 8; r++) {
+        var o = (r % 2) * 8;
+        for (var c = -1; c < 5; c++) {
+          g.fillStyle = ((r + c) % 2 === 0) ? '#2f292c' : '#282327';
+          g.fillRect(c * 16 + o + 1, r * 8 + 1, 14, 6);
+        }
+      }
+      g.fillStyle = '#38404b';
+      g.fillRect(0, 56, 64, 8);
+      g.fillStyle = '#111820';
+      g.fillRect(14, 14, 36, 26);
+      g.strokeStyle = '#475569';
+      g.lineWidth = 2;
+      g.strokeRect(14, 14, 36, 26);
+      // Metal drainpipe on left edge
+      g.fillStyle = '#475569';
+      g.fillRect(2, 0, 4, 64);
+    }),
+    3: createTexture(function (g) {
+      // Concrete structural pillar / courtyard column
+      g.fillStyle = '#2b313a';
+      g.fillRect(0, 0, 64, 64);
+      g.fillStyle = '#363e4a';
+      g.fillRect(6, 0, 52, 64);
+      g.fillStyle = '#20252d';
+      g.fillRect(0, 52, 64, 12);
+      g.fillStyle = 'rgba(240, 180, 41, 0.14)';
+      g.fillRect(6, 6, 52, 3);
     }),
     4: createTexture(function (g) {
-      // Steel double exit door with glowing amber EXIT sign
-      g.fillStyle = '#161b22';
+      // School main double entrance doors with glowing amber sign
+      g.fillStyle = '#181e26';
       g.fillRect(0, 0, 64, 64);
-      g.fillStyle = '#26303d';
+      g.fillStyle = '#2a3542';
       g.fillRect(6, 16, 24, 48);
       g.fillRect(34, 16, 24, 48);
-      // Frosted wire-glass door windows
-      g.fillStyle = '#1d323a';
+      g.fillStyle = '#243a44';
       g.fillRect(10, 22, 16, 14);
       g.fillRect(38, 22, 16, 14);
-      // Push bars
       g.fillStyle = '#9ca3af';
       g.fillRect(9, 44, 18, 3);
       g.fillRect(37, 44, 18, 3);
-      // Exit sign above door
       g.fillStyle = '#f0b429';
-      g.fillRect(20, 4, 24, 9);
+      g.fillRect(16, 4, 32, 9);
       g.fillStyle = '#0a0d11';
-      g.font = 'bold 7px monospace';
-      g.fillText('EXIT', 23, 11);
+      g.font = 'bold 6.5px monospace';
+      g.fillText('SCHOOL', 19, 11);
+    }),
+    5: createTexture(function (g) {
+      // Perimeter chain-link fence (transparent alpha shows night sky behind!)
+      g.clearRect(0, 0, 64, 64);
+      // Concrete curb base
+      g.fillStyle = '#2c333c';
+      g.fillRect(0, 54, 64, 10);
+      g.fillStyle = '#3b4450';
+      g.fillRect(0, 54, 64, 2);
+      // Top & mid steel rails
+      g.fillStyle = '#64748b';
+      g.fillRect(0, 10, 64, 3);
+      g.fillRect(0, 32, 64, 2);
+      // Chain-link diagonal diamond mesh
+      g.strokeStyle = 'rgba(148, 163, 184, 0.72)';
+      g.lineWidth = 1.1;
+      for (var d = -64; d < 128; d += 8) {
+        g.beginPath();
+        g.moveTo(d, 12);
+        g.lineTo(d + 44, 54);
+        g.stroke();
+        g.beginPath();
+        g.moveTo(d + 44, 12);
+        g.lineTo(d, 54);
+        g.stroke();
+      }
+      // Vertical steel fence posts
+      g.fillStyle = '#738296';
+      g.fillRect(0, 6, 4, 50);
+      g.fillRect(60, 6, 4, 50);
+      // Slight angled security rail tops
+      g.fillStyle = '#94a3b8';
+      g.fillRect(0, 4, 4, 3);
+      g.fillRect(60, 4, 4, 3);
     })
   };
 
@@ -251,9 +289,9 @@
     osc.stop(now + dur);
   }
 
-  // Game state
+  // Game state — player starts outside the main school entrance looking toward the building
   var state = 'start'; // start | playing | gameover
-  var player = { x: 9.0, y: 7.0, angle: -Math.PI / 2, hp: 100, bob: 0 };
+  var player = { x: 8.5, y: 10.6, angle: -Math.PI / 2, hp: 100, bob: 0 };
   var weaponIdx = 0;
   var ammo = [12, 6];
   var reloading = false;
@@ -393,7 +431,7 @@
 
   function startGame() {
     ensureAudio();
-    player = { x: 9.0, y: 7.0, angle: -Math.PI / 2, hp: 100, bob: 0 };
+    player = { x: 8.5, y: 10.6, angle: -Math.PI / 2, hp: 100, bob: 0 };
     weaponIdx = 0;
     ammo = [WEAPONS[0].mag, WEAPONS[1].mag];
     reloading = false;
@@ -633,17 +671,35 @@
     var halfH = H / 2;
     var bobY = Math.sin(player.bob) * 5;
 
-    // Flickering school ceiling & floor
-    var flicker = 0.92 + 0.08 * Math.sin(performance.now() * 0.007) * Math.sin(performance.now() * 0.023);
-    var ceilGrad = ctx.createLinearGradient(0, 0, 0, halfH);
-    ceilGrad.addColorStop(0, '#090d12');
-    ceilGrad.addColorStop(1, '#18212b');
-    ctx.fillStyle = ceilGrad;
+    // Outdoor moonlit night sky & asphalt courtyard ground
+    var skyGrad = ctx.createLinearGradient(0, 0, 0, halfH + bobY);
+    skyGrad.addColorStop(0, '#05080f');
+    skyGrad.addColorStop(0.65, '#0f172a');
+    skyGrad.addColorStop(1, '#1e293b');
+    ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, W, halfH + bobY);
 
-    var floorGrad = ctx.createLinearGradient(0, halfH, 0, H);
-    floorGrad.addColorStop(0, '#14191f');
-    floorGrad.addColorStop(1, '#232830');
+    // Subtle moon & distant stars above the courtyard horizon
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.55)';
+    for (var s = 0; s < 28; s++) {
+      var sx = ((s * 173 - player.angle * 220) % W + W) % W;
+      var sy = 14 + ((s * 47) % Math.max(40, Math.floor(halfH * 0.55)));
+      ctx.fillRect(sx, sy, (s % 4 === 0) ? 2 : 1.2, (s % 4 === 0) ? 2 : 1.2);
+    }
+    var moonX = ((W * 0.5 - (player.angle - (-Math.PI / 2)) * 260) % (W * 1.4) + W * 1.4) % (W * 1.4) - W * 0.2;
+    ctx.fillStyle = 'rgba(241, 245, 249, 0.85)';
+    ctx.beginPath();
+    ctx.arc(moonX, halfH * 0.32 + bobY * 0.4, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(241, 245, 249, 0.12)';
+    ctx.beginPath();
+    ctx.arc(moonX, halfH * 0.32 + bobY * 0.4, 48, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Outdoor courtyard concrete / asphalt ground
+    var floorGrad = ctx.createLinearGradient(0, halfH + bobY, 0, H);
+    floorGrad.addColorStop(0, '#171c22');
+    floorGrad.addColorStop(1, '#262d36');
     ctx.fillStyle = floorGrad;
     ctx.fillRect(0, halfH + bobY, W, H);
 
@@ -713,11 +769,13 @@
       var texImg = TEX[tile] || TEX[3];
       ctx.drawImage(texImg, texX, 0, 1, 64, x, drawStart, strip, wallH);
 
-      // Depth shading + subtle corridor lighting
-      var shade = Math.min(0.88, (correctedDist / 11.5) + (side === 1 ? 0.18 : 0) + (1 - flicker) * 0.15);
-      if (muzzleTimer > 0) shade = Math.max(0, shade - 0.25);
-      ctx.fillStyle = 'rgba(5, 7, 10, ' + shade.toFixed(2) + ')';
-      ctx.fillRect(x, drawStart, strip, wallH);
+      // Depth shading (keep perimeter chain-link fence transparent so night sky shows through)
+      var shade = Math.min(0.84, (correctedDist / 13.5) + (side === 1 ? 0.14 : 0));
+      if (muzzleTimer > 0) shade = Math.max(0, shade - 0.22);
+      if (tile !== 5) {
+        ctx.fillStyle = 'rgba(5, 7, 10, ' + shade.toFixed(2) + ')';
+        ctx.fillRect(x, drawStart, strip, wallH);
+      }
     }
 
     // Draw zombies sorted back-to-front
@@ -829,8 +887,11 @@
 
     for (var y = 0; y < MAP_H; y++) {
       for (var x = 0; x < MAP_W; x++) {
-        if (MAP[y][x] > 0) {
-          mctx.fillStyle = MAP[y][x] === 4 ? '#f0b429' : '#334155';
+        var t = MAP[y][x];
+        if (t > 0) {
+          if (t === 4) mctx.fillStyle = '#f0b429';
+          else if (t === 5) mctx.fillStyle = '#64748b';
+          else mctx.fillStyle = '#334155';
           mctx.fillRect(x * cellW, y * cellH, cellW - 0.5, cellH - 0.5);
         }
       }
