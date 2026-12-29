@@ -51,6 +51,7 @@ permalink: /terms/
       </p>
       <ul>
         <li><strong>Essential storage:</strong> Remembering your cookie consent choice (<code>accepted</code> or <code>declined</code>).</li>
+        <li><strong>Offline / PWA caching (if accepted):</strong> Enabling the site as an installable Progressive Web App and caching core pages plus the offline mini-game so you can still play when disconnected.</li>
         <li><strong>Optional analytics:</strong> Only enabled if you explicitly accept cookies and if privacy-friendly analytics are configured.</li>
       </ul>
       <p>

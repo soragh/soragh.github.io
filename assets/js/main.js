@@ -106,9 +106,30 @@ localStorage.setItem(cookieKey, value);
 if (cookieBanner) {
 cookieBanner.hidden = true;
 }
+syncPwaWithConsent(value);
 }
-if (cookieBanner && !getCookieChoice()) {
+function syncPwaWithConsent(choice) {
+if (!('serviceWorker' in navigator)) return;
+if (choice === 'accepted') {
+navigator.serviceWorker.register(baseUrl + '/sw.js', { scope: baseUrl + '/' }).catch(function () {});
+} else if (choice === 'declined') {
+navigator.serviceWorker.getRegistrations().then(function (regs) {
+regs.forEach(function (reg) { reg.unregister(); });
+}).catch(function () {});
+if ('caches' in window) {
+caches.keys().then(function (keys) {
+keys.forEach(function (k) {
+if (k.indexOf('soragh-pwa-') === 0) caches.delete(k);
+});
+}).catch(function () {});
+}
+}
+}
+var initialCookieChoice = getCookieChoice();
+if (cookieBanner && !initialCookieChoice) {
 cookieBanner.hidden = false;
+} else if (initialCookieChoice === 'accepted') {
+syncPwaWithConsent('accepted');
 }
 if (acceptCookiesBtn) {
 acceptCookiesBtn.addEventListener('click', function () {
