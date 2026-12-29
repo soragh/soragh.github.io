@@ -31,7 +31,7 @@ author:
 
 # Lead-Capture Contact Form (Formspree)
 # Sign up at https://formspree.io, create a form, and paste your endpoint ID here.
-formspree_endpoint: "https://formspree.io/f/YOUR_FORM_ID" # TODO: replace
+formspree_endpoint: "https://formspree.io/f/xvkrlweg"
 
 # Social & Profile Links (used in footer and JSON-LD sameAs for Google identity)
 social:

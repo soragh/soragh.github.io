@@ -35,9 +35,8 @@ A fast, security-hardened, SEO-ready Jekyll personal website built for **GitHub 
 
 ## Remaining Setup Before Going Fully Live
 
-1. **Formspree endpoint:** In `_config.yml`, replace `YOUR_FORM_ID` in `formspree_endpoint` with your Formspree form ID so the contact form submits live inquiries.
-2. **GitHub Pages source:** In GitHub, go to **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. **Optional custom domain:** If you add a custom domain later, update `url:` in `_config.yml`.
+1. **GitHub Pages source:** In GitHub, go to **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+2. **Optional custom domain:** If you add a custom domain later, update `url:` in `_config.yml`.
 
 ## Deployment
 
