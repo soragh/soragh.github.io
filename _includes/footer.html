@@ -6,13 +6,13 @@
     </div>
 
     <div class="footer-links">
-      {% if site.social.linkedin %}
+      {% if site.social.linkedin and site.social.linkedin != "" %}
       <a href="{{ site.social.linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       {% endif %}
-      {% if site.social.github %}
+      {% if site.social.github and site.social.github != "" %}
       <a href="{{ site.social.github }}" target="_blank" rel="noopener noreferrer">GitHub</a>
       {% endif %}
-      {% if site.social.x %}
+      {% if site.social.x and site.social.x != "" %}
       <a href="{{ site.social.x }}" target="_blank" rel="noopener noreferrer">X</a>
       {% endif %}
       <a href="mailto:{{ site.author.email }}">Email</a>
