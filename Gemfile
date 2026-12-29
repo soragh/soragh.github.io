@@ -1,7 +1,7 @@
 source "https://rubygems.org"
 
 # Jekyll 4.x (deployed via GitHub Actions in .github/workflows/pages.yml)
-gem "jekyll", "~> 4.3"
+gem "jekyll", "~> 4.4"
 
 # Required on Ruby 3.4+/4.0 (removed from Ruby default gems)
 gem "csv"
