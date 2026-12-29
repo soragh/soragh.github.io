@@ -1,0 +1,36 @@
+# Ways to work together — edit titles, descriptions, and deliverables freely.
+- title: "Data & Web Extraction Consulting"
+  tag: "Consulting"
+  summary: >-
+    End-to-end architecture and delivery for resilient web scraping, data
+    ingestion pipelines, quality validation, and automated scheduling at scale.
+  highlights:
+    - "Pipeline architecture & reliability audits"
+    - "Anti-bot resilient extraction & proxy strategy"
+    - "Structured data delivery (APIs, S3, warehouses)"
+  cta_label: "Discuss a data project"
+  inquiry_type: "Consulting / Freelance Project"
+
+- title: "Engineering Advisory & Fractional Lead"
+  tag: "Advisory"
+  summary: >-
+    Hands-on technical direction for growing data and software teams—unblocking
+    delivery bottlenecks, tightening QA, and mentoring emerging team leads.
+  highlights:
+    - "Delivery process, SLA & on-call standards"
+    - "Hiring loops, onboarding & technical mentoring"
+    - "Architecture reviews & roadmap prioritization"
+  cta_label: "Explore advisory"
+  inquiry_type: "Advisory / Fractional Leadership"
+
+- title: "Full-Time & Leadership Opportunities"
+  tag: "Leadership"
+  summary: >-
+    Open to senior engineering management, head of data operations, and staff+
+    technical leadership roles with high-ownership, product-minded teams.
+  highlights:
+    - "Multi-team engineering & data operations leadership"
+    - "Enterprise client delivery & technical communication"
+    - "Remote global teams & London hybrid"
+  cta_label: "Start a conversation"
+  inquiry_type: "Full-Time / Leadership Role"

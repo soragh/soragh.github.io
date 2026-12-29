@@ -1,0 +1,15 @@
+- metric: "+40%"
+  title: "Project Completion & Delivery"
+  summary: "Led cross-functional data and software delivery teams using Agile workflows, clear ownership, and risk mitigation to lift completion rates and on-time releases."
+
+- metric: "-70%"
+  title: "Production Downtime & Reliability"
+  summary: "Refactored recurring PHP and Python data extraction pipelines, integrated APIs, and automated monitoring to slash downtime and increase data accuracy by 35%."
+
+- metric: "50+"
+  title: "Backends, APIs & CRM Systems"
+  summary: "Architected and deployed production web platforms and CRM systems backed by PHP, Node.js, MySQL, MongoDB, and SQL—achieving up to a 98% defect-free rate."
+
+- metric: "20+"
+  title: "Team Leadership & Mentoring"
+  summary: "Managed technical teams up to 20 engineers, standardized QA and quarterly audits (95% accuracy), and mentored junior developers to improve team performance by 50%."

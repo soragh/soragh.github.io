@@ -1,0 +1,50 @@
+---
+layout: default
+---
+<article class="detail-page">
+  <div class="container container--narrow">
+    <a class="back-link" href="{{ '/#work' | relative_url }}">&larr; Back to Selected Work</a>
+
+    <header class="detail-header">
+      <div class="eyebrow">{{ page.category | default: "Case Study" }}{% if page.year %} &middot; {{ page.year }}{% endif %}</div>
+      <h1>{{ page.title }}</h1>
+      {% if page.summary %}
+      <p class="lead">{{ page.summary }}</p>
+      {% endif %}
+      {% if page.metrics %}
+      <div class="meta-strip">
+        {% for metric in page.metrics %}
+        <div class="meta-item">
+          <span class="meta-value">{{ metric.value }}</span>
+          <span class="meta-label">{{ metric.label }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% if page.tags %}
+      <ul class="tag-list">
+        {% for tag in page.tags %}
+        <li>{{ tag }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </header>
+
+    <div class="prose">
+      {{ content }}
+    </div>
+
+    <div class="detail-cta">
+      <div>
+        <h2>Working on a similar challenge?</h2>
+        <p>I help teams design reliable data pipelines and scale engineering delivery.</p>
+      </div>
+      <div class="detail-cta__actions">
+        <a class="btn btn--primary" href="{{ '/#contact' | relative_url }}">Get in touch</a>
+        {% if site.author.booking_url %}
+        <a class="btn btn--ghost" href="{{ site.author.booking_url }}" target="_blank" rel="noopener noreferrer">Book a call</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</article>

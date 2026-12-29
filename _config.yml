@@ -1,0 +1,90 @@
+# ==============================================================================
+# Site Configuration — Soragh Rimal
+# Update the values below (especially url, email, formspree_endpoint,
+# booking_url, and social links) before publishing to GitHub Pages.
+# ==============================================================================
+
+title: "Soragh Rimal"
+tagline: "Backend Developer & Data Engineering Leader"
+description: >-
+  Soragh Rimal is a backend developer and data engineering leader based in
+  Woolwich, London, with 6+ years of experience in PHP, Node.js, Python, SQL,
+  web scraping, automation, and Agile team leadership.
+
+# GitHub Pages URL settings
+# If using a user site repo (<username>.github.io), set baseurl: ""
+# If using a project repo (<username>.github.io/<repo>), set baseurl: "/<repo>"
+url: "https://soragh.github.io"
+baseurl: ""
+
+lang: en_US
+timezone: Europe/London
+
+# Author & Identity (used for SEO tags, Person JSON-LD schema, and contact CTAs)
+author:
+  name: "Soragh Rimal"
+  role: "Backend Developer & Data Engineering Leader"
+  location: "Woolwich, London"
+  availability: "Open to consulting, advisory & senior engineering roles"
+  email: "soraghrimal8@gmail.com"
+  booking_url: "https://cal.com/soragh/30min"
+
+# Lead-Capture Contact Form (Formspree)
+# Sign up at https://formspree.io, create a form, and paste your endpoint ID here.
+formspree_endpoint: "https://formspree.io/f/YOUR_FORM_ID" # TODO: replace
+
+# Social & Profile Links (used in footer and JSON-LD sameAs for Google identity)
+social:
+  linkedin: "https://www.linkedin.com/in/soragh"
+  github: "https://github.com/soragh"
+  x: ""
+
+# Optional analytics (uncomment and add your Plausible domain or GA4 ID if desired)
+# plausible_domain: "soraghrimal.com"
+
+# Build & GitHub Pages-compatible Plugins
+markdown: kramdown
+highlighter: rouge
+permalink: /writing/:year/:month/:day/:title/
+
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
+  - jekyll-feed
+
+collections:
+  work:
+    output: true
+    permalink: /work/:name/
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: "default"
+  - scope:
+      path: ""
+      type: "work"
+    values:
+      layout: "work"
+  - scope:
+      path: ""
+      type: "posts"
+    values:
+      layout: "post"
+
+# Explicitly include dotfiles like .well-known/security.txt
+include:
+  - .well-known
+
+# Exclude non-site files from the generated _site output
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - .gitignore
+  - .github
+  - .DS_Store
+  - node_modules
+  - vendor
+  - .bundle

@@ -1,0 +1,33 @@
+---
+layout: default
+---
+<article class="detail-page">
+  <div class="container container--narrow">
+    <a class="back-link" href="{{ '/writing/' | relative_url }}">&larr; Back to Writing</a>
+
+    <header class="detail-header">
+      <div class="eyebrow">
+        <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>
+        {% if page.read_time %} &middot; {{ page.read_time }}{% endif %}
+      </div>
+      <h1>{{ page.title }}</h1>
+      {% if page.description %}
+      <p class="lead">{{ page.description }}</p>
+      {% endif %}
+    </header>
+
+    <div class="prose">
+      {{ content }}
+    </div>
+
+    <div class="detail-cta">
+      <div>
+        <h2>Need help with data or engineering leadership?</h2>
+        <p>Reach out to discuss consulting, advisory, or senior leadership roles.</p>
+      </div>
+      <div class="detail-cta__actions">
+        <a class="btn btn--primary" href="{{ '/#contact' | relative_url }}">Send an inquiry</a>
+      </div>
+    </div>
+  </div>
+</article>

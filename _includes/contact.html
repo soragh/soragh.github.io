@@ -1,0 +1,89 @@
+<section id="contact" class="section section--contact">
+  <div class="container contact-grid">
+    <div class="contact-info">
+      <div class="eyebrow">Get in Touch</div>
+      <h2>Let&rsquo;s talk about your data or engineering goals.</h2>
+      <p>
+        Whether you need help architecting reliable data pipelines, an advisor to
+        strengthen your engineering delivery, or a leader for a senior role, I&rsquo;d
+        love to hear what you&rsquo;re building.
+      </p>
+
+      <div class="contact-cards">
+        {% if site.author.booking_url %}
+        <a class="contact-card" href="{{ site.author.booking_url }}" target="_blank" rel="noopener noreferrer">
+          <div>
+            <strong>Book a 30-min intro call</strong>
+            <span>Pick a time directly on my calendar</span>
+          </div>
+          <span class="arrow" aria-hidden="true">&rarr;</span>
+        </a>
+        {% endif %}
+
+        {% if site.author.email %}
+        <a class="contact-card" href="mailto:{{ site.author.email }}">
+          <div>
+            <strong>Email directly</strong>
+            <span>{{ site.author.email }}</span>
+          </div>
+          <span class="arrow" aria-hidden="true">&rarr;</span>
+        </a>
+        {% endif %}
+      </div>
+
+      <p class="response-note">
+        Based in {{ site.author.location }} (GMT / BST). Typical reply within 1&ndash;2 business days.
+      </p>
+    </div>
+
+    <div class="contact-form-wrap">
+      <form
+        id="contact-form"
+        class="contact-form"
+        action="{{ site.formspree_endpoint }}"
+        method="POST"
+      >
+        <div class="form-row">
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" maxlength="120" placeholder="Your name" required autocomplete="name">
+        </div>
+
+        <div class="form-row">
+          <label for="email">Work email</label>
+          <input id="email" name="email" type="email" maxlength="254" placeholder="you@company.com" required autocomplete="email">
+        </div>
+
+        <div class="form-row">
+          <label for="inquiry_type">How can I help?</label>
+          <select id="inquiry_type" name="inquiry_type" required>
+            <option value="Consulting / Freelance Project">Consulting / Freelance Project</option>
+            <option value="Advisory / Fractional Leadership">Advisory / Fractional Leadership</option>
+            <option value="Full-Time / Leadership Role">Full-Time / Leadership Role</option>
+            <option value="General Inquiry">General Inquiry</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label for="message">Project or role details</label>
+          <textarea
+            id="message"
+            name="message"
+            rows="4"
+            maxlength="8000"
+            placeholder="Share a quick summary, timeline, or link to the role..."
+            required
+          ></textarea>
+          <div class="form-meta">
+            <span id="char-counter" class="char-counter" aria-live="polite">0 / 8,000</span>
+          </div>
+        </div>
+
+        <!-- Honeypot spam trap -->
+        <input type="text" name="_gotcha" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <button class="btn btn--primary btn--full" type="submit">Send message</button>
+        <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</section>

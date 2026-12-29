@@ -1,0 +1,53 @@
+{% assign same_as = "" | split: "" %}
+{% if site.social.linkedin and site.social.linkedin != "" %}
+  {% assign same_as = same_as | push: site.social.linkedin %}
+{% endif %}
+{% if site.social.github and site.social.github != "" %}
+  {% assign same_as = same_as | push: site.social.github %}
+{% endif %}
+{% if site.social.x and site.social.x != "" %}
+  {% assign same_as = same_as | push: site.social.x %}
+{% endif %}
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": {{ site.author.name | jsonify | replace: "</", "<\/" }},
+  "jobTitle": {{ site.author.role | jsonify | replace: "</", "<\/" }},
+  "description": {{ site.description | jsonify | replace: "</", "<\/" }},
+  "url": {{ site.url | append: site.baseurl | jsonify | replace: "</", "<\/" }},
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "London",
+    "addressRegion": "Greater London",
+    "addressCountry": "GB"
+  },
+  "knowsAbout": [
+    "Backend Development",
+    "PHP",
+    "Python",
+    "Node.js",
+    "SQL",
+    "Data Engineering",
+    "Web Scraping",
+    "ETL Workflows",
+    "Automation",
+    "Puppeteer",
+    "CRM Development",
+    "Agile Project Management",
+    "Engineering Leadership"
+  ],
+  "alumniOf": [
+    {
+      "@type": "CollegeOrUniversity",
+      "name": "York St. John University"
+    },
+    {
+      "@type": "CollegeOrUniversity",
+      "name": "Himalaya College of Engineering"
+    }
+  ]{% if same_as.size > 0 %},
+  "sameAs": {{ same_as | jsonify }}{% endif %}
+}
+</script>

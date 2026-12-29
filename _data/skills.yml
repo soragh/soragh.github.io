@@ -1,0 +1,33 @@
+- area: "Languages & Databases"
+  items:
+    - "PHP"
+    - "Python"
+    - "Node.js"
+    - "JavaScript"
+    - "SQL"
+    - "MySQL"
+    - "MongoDB"
+
+- area: "Frameworks & Tools"
+  items:
+    - "Puppeteer"
+    - "REST APIs"
+    - "Docker"
+    - "Git"
+    - "jQuery"
+
+- area: "Data & Automation"
+  items:
+    - "Web Scraping"
+    - "Data Extraction"
+    - "ETL Workflows"
+    - "Automation"
+    - "Test Automation"
+    - "CRM Development"
+
+- area: "Leadership & Delivery"
+  items:
+    - "Agile"
+    - "Scrum"
+    - "Risk Management"
+    - "Team Leadership"

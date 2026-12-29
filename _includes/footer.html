@@ -1,0 +1,27 @@
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer-brand">{{ site.author.name }}</p>
+      <p class="footer-meta">{{ site.tagline }} &middot; {{ site.author.location }}</p>
+    </div>
+
+    <div class="footer-links">
+      {% if site.social.linkedin %}
+      <a href="{{ site.social.linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      {% endif %}
+      {% if site.social.github %}
+      <a href="{{ site.social.github }}" target="_blank" rel="noopener noreferrer">GitHub</a>
+      {% endif %}
+      {% if site.social.x %}
+      <a href="{{ site.social.x }}" target="_blank" rel="noopener noreferrer">X</a>
+      {% endif %}
+      <a href="mailto:{{ site.author.email }}">Email</a>
+      <a href="{{ '/terms/' | relative_url }}">Terms</a>
+      <button type="button" class="footer-link-btn" id="cookie-settings">Cookie settings</button>
+      <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <p>&copy; {{ "now" | date: "%Y" }} {{ site.author.name }}. All rights reserved.</p>
+  </div>
+</footer>

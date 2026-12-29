@@ -1,0 +1,54 @@
+---
+layout: default
+title: "404 — Off the Trail"
+permalink: /404.html
+sitemap: false
+---
+
+<section class="detail-page error-page">
+  <div class="container container--narrow">
+    <div class="error-hero card" id="error-card" data-baseurl="{{ site.baseurl }}">
+      <div class="error-badge">
+        <span class="availability-dot" aria-hidden="true"></span>
+        <span>Signal lost &middot; Altitude 8,849m</span>
+      </div>
+
+      <div class="error-code error-glitch" data-text="404" aria-label="404">404</div>
+
+      <h1>You wandered off the ridge.</h1>
+      <p class="lead">
+        The route <code id="missing-path">/unknown</code> couldn&rsquo;t be found.
+        Use the terminal below or pick a trail back to base camp.
+      </p>
+
+      <div class="error-terminal" aria-label="Interactive navigation terminal">
+        <div class="error-terminal__bar">
+          <span class="dot dot--red"></span>
+          <span class="dot dot--amber"></span>
+          <span class="dot dot--teal"></span>
+          <span class="error-terminal__title">soragh@everest:~</span>
+        </div>
+        <div class="error-terminal__log" id="terminal-log" role="log" aria-live="polite">
+          <p class="term-muted">$ locate <span id="term-path">/unknown</span></p>
+          <p class="term-warn">&rarr; 404: route not found. Type <strong>help</strong> for commands.</p>
+        </div>
+        <form class="error-terminal__input" id="terminal-form" autocomplete="off">
+          <label for="terminal-cmd" class="sr-only">Terminal command</label>
+          <span class="term-prompt">$</span>
+          <input id="terminal-cmd" type="text" placeholder="type 'help', 'home', 'work', 'contact'..." spellcheck="false">
+        </form>
+      </div>
+
+      <div class="error-quick-links">
+        <a class="btn btn--primary btn--sm" href="{{ '/' | relative_url }}">Back home</a>
+        <a class="btn btn--ghost btn--sm" href="{{ '/#services' | relative_url }}">Services</a>
+        <a class="btn btn--ghost btn--sm" href="{{ '/#work' | relative_url }}">Work</a>
+        <a class="btn btn--ghost btn--sm" href="{{ '/#capabilities' | relative_url }}">Capabilities</a>
+        <a class="btn btn--ghost btn--sm" href="{{ '/writing/' | relative_url }}">Writing</a>
+        <a class="btn btn--ghost btn--sm" href="{{ '/#contact' | relative_url }}">Contact</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="{{ '/assets/js/error-404.js' | relative_url }}" defer></script>
