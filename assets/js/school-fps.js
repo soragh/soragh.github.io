@@ -251,26 +251,92 @@
   function playShot(isShotgun) {
     if (!audioCtx) return;
     var now = audioCtx.currentTime;
-    var dur = isShotgun ? 0.22 : 0.11;
+    var dur = isShotgun ? 0.3 : 0.14;
     var bufferSize = Math.floor(audioCtx.sampleRate * dur);
     var buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
     var data = buffer.getChannelData(0);
     for (var i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * (isShotgun ? 0.28 : 0.2)));
     }
     var src = audioCtx.createBufferSource();
     src.buffer = buffer;
     var filter = audioCtx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(isShotgun ? 950 : 1800, now);
-    filter.frequency.exponentialRampToValueAtTime(140, now + dur);
+    filter.frequency.setValueAtTime(isShotgun ? 1100 : 2100, now);
+    filter.frequency.exponentialRampToValueAtTime(110, now + dur);
     var gain = audioCtx.createGain();
-    gain.gain.setValueAtTime(isShotgun ? 0.32 : 0.2, now);
+    gain.gain.setValueAtTime(isShotgun ? 0.38 : 0.24, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
     src.connect(filter);
     filter.connect(gain);
     gain.connect(audioCtx.destination);
     src.start(now);
+
+    // Low chest thump punch
+    var punch = audioCtx.createOscillator();
+    var pGain = audioCtx.createGain();
+    punch.type = 'sine';
+    punch.frequency.setValueAtTime(isShotgun ? 115 : 160, now);
+    punch.frequency.exponentialRampToValueAtTime(34, now + (isShotgun ? 0.14 : 0.08));
+    pGain.gain.setValueAtTime(isShotgun ? 0.32 : 0.16, now);
+    pGain.gain.exponentialRampToValueAtTime(0.001, now + (isShotgun ? 0.16 : 0.09));
+    punch.connect(pGain);
+    pGain.connect(audioCtx.destination);
+    punch.start(now);
+    punch.stop(now + (isShotgun ? 0.17 : 0.1));
+  }
+
+  function playZombieGroan(intensity) {
+    if (!audioCtx) return;
+    var now = audioCtx.currentTime;
+    var dur = 0.55 + Math.random() * 0.45;
+    var baseFreq = 68 + Math.random() * 28;
+    var osc1 = audioCtx.createOscillator();
+    var osc2 = audioCtx.createOscillator();
+    var filter = audioCtx.createBiquadFilter();
+    var gain = audioCtx.createGain();
+
+    osc1.type = 'sawtooth';
+    osc2.type = 'triangle';
+    osc1.frequency.setValueAtTime(baseFreq, now);
+    osc1.frequency.linearRampToValueAtTime(baseFreq * 0.72, now + dur);
+    osc2.frequency.setValueAtTime(baseFreq * 1.48, now);
+    osc2.frequency.linearRampToValueAtTime(baseFreq * 0.92, now + dur);
+
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(280 + Math.random() * 140, now);
+    filter.frequency.linearRampToValueAtTime(160, now + dur);
+    filter.Q.value = 3.2;
+
+    var vol = Math.min(0.14, 0.05 + (intensity || 0.5) * 0.08);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.09);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+    osc1.connect(filter);
+    osc2.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + dur + 0.02);
+    osc2.stop(now + dur + 0.02);
+  }
+
+  function playZombieHitSound() {
+    if (!audioCtx) return;
+    var now = audioCtx.currentTime;
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(150, now);
+    osc.frequency.exponentialRampToValueAtTime(52, now + 0.16);
+    gain.gain.setValueAtTime(0.11, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.18);
   }
 
   function playTone(freq, dur, vol) {
@@ -310,6 +376,7 @@
   var damageTimer = 0;
   var keys = {};
   var hitCooldown = 0;
+  var groanTimer = 1.6;
 
   var zBuffer = new Float32Array(1280);
 
@@ -529,7 +596,7 @@
         var ny = hitZombie.y + Math.sin(kAngle) * push;
         if (!isWall(nx, hitZombie.y)) hitZombie.x = nx;
         if (!isWall(hitZombie.x, ny)) hitZombie.y = ny;
-        playTone(130, 0.08, 0.09);
+        playZombieHitSound();
 
         if (hitZombie.hp <= 0) {
           kills++;
@@ -542,6 +609,18 @@
 
     if (ammo[weaponIdx] === 0) reloadWeapon();
     updateHUD();
+  }
+
+  function hasLineOfSight(x1, y1, x2, y2) {
+    var dx = x2 - x1;
+    var dy = y2 - y1;
+    var dist = Math.hypot(dx, dy);
+    var steps = Math.ceil(dist / 0.12);
+    for (var s = 1; s < steps; s++) {
+      var t = s / steps;
+      if (isWall(x1 + dx * t, y1 + dy * t)) return false;
+    }
+    return true;
   }
 
   function castRayDist(angle, maxDist) {
@@ -620,6 +699,19 @@
       }
     }
 
+    // Ambient zombie groans when undead are nearby
+    groanTimer -= dt;
+    if (groanTimer <= 0 && zombies.length > 0) {
+      var nearest = 99;
+      for (var gi = 0; gi < zombies.length; gi++) {
+        var gd = Math.hypot(zombies[gi].x - player.x, zombies[gi].y - player.y);
+        if (gd < nearest) nearest = gd;
+      }
+      var proximity = Math.max(0.15, 1 - nearest / 12);
+      playZombieGroan(proximity);
+      groanTimer = 2.4 + Math.random() * 2.8;
+    }
+
     // Zombie AI
     for (var i = 0; i < zombies.length; i++) {
       var z = zombies[i];
@@ -632,8 +724,11 @@
       var dist = Math.hypot(dx, dy) || 0.001;
 
       if (dist > 0.62) {
-        var stepX = (dx / dist) * z.speed * dt;
-        var stepY = (dy / dist) * z.speed * dt;
+        // Slow down noticeably when inside 360° visible line-of-sight range
+        var inVisibleRange = dist <= 6.5 && hasLineOfSight(player.x, player.y, z.x, z.y);
+        var moveSpeed = inVisibleRange ? z.speed * 0.58 : z.speed;
+        var stepX = (dx / dist) * moveSpeed * dt;
+        var stepY = (dy / dist) * moveSpeed * dt;
         // Soft separation from sibling zombies
         for (var j = 0; j < zombies.length; j++) {
           if (i === j) continue;
@@ -972,6 +1067,29 @@
       ctx.fillRect(-sprW * 0.015, sprH * 0.165, sprW * 0.03, sprH * 0.03);
       ctx.fillStyle = '#2a1818';
       ctx.fillRect(-sprW * 0.065, sprH * 0.21, sprW * 0.13, Math.max(2, sprH * 0.028));
+
+      // Gooey glowing green drool dripping from the mouth onto the shirt/tie
+      var dripPhase = (z.phase * 0.32) % 1;
+      var gooSway = Math.sin(z.phase * 0.9) * sprW * 0.012;
+      ctx.fillStyle = '#84cc16';
+      // Mouth slime rim
+      ctx.fillRect(-sprW * 0.055, sprH * 0.228, sprW * 0.11, Math.max(1.5, sprH * 0.018));
+      // Thick center-left goo strand stretching downward
+      ctx.beginPath();
+      ctx.moveTo(-sprW * 0.032, sprH * 0.235);
+      ctx.quadraticCurveTo(-sprW * 0.028 + gooSway, sprH * 0.30, -sprW * 0.018 + gooSway, sprH * 0.35 + dripPhase * sprH * 0.05);
+      ctx.lineTo(-sprW * 0.004 + gooSway, sprH * 0.35 + dripPhase * sprH * 0.05);
+      ctx.quadraticCurveTo(0 + gooSway, sprH * 0.29, -sprW * 0.005, sprH * 0.235);
+      ctx.closePath();
+      ctx.fill();
+      // Shorter right goo strand
+      ctx.fillStyle = '#a3e635';
+      ctx.fillRect(sprW * 0.022 + gooSway * 0.5, sprH * 0.235, Math.max(1.5, sprW * 0.022), sprH * (0.075 + Math.sin(z.phase * 0.7) * 0.018));
+      // Falling glossy green droplet
+      var dropY = sprH * (0.29 + dripPhase * 0.24);
+      ctx.beginPath();
+      ctx.ellipse(-sprW * 0.012 + gooSway, dropY, Math.max(1.5, sprW * 0.024), Math.max(2, sprH * 0.02), 0, 0, Math.PI * 2);
+      ctx.fill();
 
       // Mini health bar if damaged
       if (z.hp < z.maxHp) {
