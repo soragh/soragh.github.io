@@ -726,7 +726,7 @@
       if (dist > 0.62) {
         // Slow down noticeably when inside 360° visible line-of-sight range
         var inVisibleRange = dist <= 6.5 && hasLineOfSight(player.x, player.y, z.x, z.y);
-        var moveSpeed = inVisibleRange ? z.speed * 0.58 : z.speed;
+        var moveSpeed = inVisibleRange ? z.speed * 0.25 : z.speed;
         var stepX = (dx / dist) * moveSpeed * dt;
         var stepY = (dy / dist) * moveSpeed * dt;
         // Soft separation from sibling zombies
