@@ -30,6 +30,21 @@
   var finalWave = document.getElementById('final-wave');
   var finalKills = document.getElementById('final-kills');
   var finalScore = document.getElementById('final-score');
+  var touchControls = document.getElementById('touch-controls');
+  var joyZone = document.getElementById('joy-zone');
+  var joyKnob = document.getElementById('joy-knob');
+  var lookZone = document.getElementById('look-zone');
+  var touchFire = document.getElementById('touch-fire');
+  var touchReload = document.getElementById('touch-reload');
+  var touchSwitch = document.getElementById('touch-switch');
+
+  var isTouchDevice =
+    ('ontouchstart' in window) ||
+    (navigator.maxTouchPoints > 0) ||
+    (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  var touchMove = { x: 0, y: 0, id: null };
+  var lookTouch = { id: null, lastX: 0 };
+  var touchFiring = false;
 
   // School floorplan (18 x 14)
   // 0 = floor, 1 = locker wall, 2 = chalkboard classroom wall, 3 = brick pillar/wall, 4 = exit door
@@ -340,9 +355,10 @@
     state = 'playing';
     startOverlay.hidden = true;
     gameoverOverlay.hidden = true;
+    if (touchControls && isTouchDevice) touchControls.hidden = false;
     startWave(1);
     updateHUD();
-    if (canvas.requestPointerLock) {
+    if (!isTouchDevice && canvas.requestPointerLock) {
       try {
         var pl1 = canvas.requestPointerLock();
         if (pl1 && typeof pl1.catch === 'function') pl1.catch(function () {});
@@ -358,6 +374,8 @@
     finalWave.textContent = String(wave);
     finalKills.textContent = String(kills);
     finalScore.textContent = String(score);
+    touchFiring = false;
+    if (touchControls) touchControls.hidden = true;
     gameoverOverlay.hidden = false;
   }
 
@@ -444,6 +462,7 @@
     if (state !== 'playing') return;
 
     if (fireCooldown > 0) fireCooldown = Math.max(0, fireCooldown - dt);
+    if (touchFiring) fireWeapon();
     if (muzzleTimer > 0) muzzleTimer = Math.max(0, muzzleTimer - dt);
     if (recoilOffset > 0) recoilOffset = Math.max(0, recoilOffset - dt * 110);
     if (hitCooldown > 0) hitCooldown = Math.max(0, hitCooldown - dt);
@@ -467,10 +486,12 @@
     if (keys['ArrowLeft']) player.angle -= turnSpeed * dt;
     if (keys['ArrowRight']) player.angle += turnSpeed * dt;
 
-    // Movement with wall sliding
-    var speed = keys['ShiftLeft'] || keys['ShiftRight'] ? 4.2 : 2.85;
-    var fwd = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
-    var strafe = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0);
+    // Movement with wall sliding (keyboard + virtual touch joystick)
+    var joyMag = Math.hypot(touchMove.x, touchMove.y);
+    var sprint = keys['ShiftLeft'] || keys['ShiftRight'] || joyMag > 0.85;
+    var speed = sprint ? 4.2 : 2.85;
+    var fwd = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0) - touchMove.y;
+    var strafe = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0) + touchMove.x;
 
     var mx = (Math.cos(player.angle) * fwd - Math.sin(player.angle) * strafe);
     var my = (Math.sin(player.angle) * fwd + Math.cos(player.angle) * strafe);
@@ -838,6 +859,125 @@
 
   playBtn.addEventListener('click', startGame);
   retryBtn.addEventListener('click', startGame);
+
+  // Mobile touch joystick (movement)
+  if (joyZone && joyKnob) {
+    var joyMax = 34;
+    function updateJoy(touch) {
+      var rect = joyZone.getBoundingClientRect();
+      var cx = rect.left + rect.width / 2;
+      var cy = rect.top + rect.height / 2;
+      var dx = touch.clientX - cx;
+      var dy = touch.clientY - cy;
+      var dist = Math.hypot(dx, dy);
+      if (dist > joyMax) {
+        dx = (dx / dist) * joyMax;
+        dy = (dy / dist) * joyMax;
+      }
+      touchMove.x = dx / joyMax;
+      touchMove.y = dy / joyMax;
+      joyKnob.style.transform = 'translate3d(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px, 0)';
+    }
+    function resetJoy() {
+      touchMove.x = 0;
+      touchMove.y = 0;
+      touchMove.id = null;
+      joyKnob.style.transform = '';
+    }
+    joyZone.addEventListener('touchstart', function (e) {
+      if (touchMove.id !== null) return;
+      var t = e.changedTouches[0];
+      touchMove.id = t.identifier;
+      updateJoy(t);
+      e.preventDefault();
+    }, { passive: false });
+    joyZone.addEventListener('touchmove', function (e) {
+      for (var i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === touchMove.id) {
+          updateJoy(e.changedTouches[i]);
+          e.preventDefault();
+          break;
+        }
+      }
+    }, { passive: false });
+    joyZone.addEventListener('touchend', function (e) {
+      for (var i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === touchMove.id) {
+          resetJoy();
+          break;
+        }
+      }
+    });
+    joyZone.addEventListener('touchcancel', resetJoy);
+  }
+
+  // Mobile touch-drag aiming (right half of screen)
+  if (lookZone) {
+    lookZone.addEventListener('touchstart', function (e) {
+      if (state !== 'playing' || lookTouch.id !== null) return;
+      var t = e.changedTouches[0];
+      lookTouch.id = t.identifier;
+      lookTouch.lastX = t.clientX;
+      e.preventDefault();
+    }, { passive: false });
+    lookZone.addEventListener('touchmove', function (e) {
+      if (state !== 'playing') return;
+      for (var i = 0; i < e.changedTouches.length; i++) {
+        var t = e.changedTouches[i];
+        if (t.identifier === lookTouch.id) {
+          var dx = t.clientX - lookTouch.lastX;
+          lookTouch.lastX = t.clientX;
+          player.angle += dx * 0.0055;
+          e.preventDefault();
+          break;
+        }
+      }
+    }, { passive: false });
+    lookZone.addEventListener('touchend', function (e) {
+      for (var i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === lookTouch.id) {
+          lookTouch.id = null;
+          break;
+        }
+      }
+    });
+    lookZone.addEventListener('touchcancel', function () { lookTouch.id = null; });
+  }
+
+  // Mobile action buttons (Fire hold/tap, Reload, Switch Weapon)
+  if (touchFire) {
+    touchFire.addEventListener('touchstart', function (e) {
+      ensureAudio();
+      touchFiring = true;
+      touchFire.classList.add('is-pressed');
+      fireWeapon();
+      e.preventDefault();
+    }, { passive: false });
+    touchFire.addEventListener('touchend', function () {
+      touchFiring = false;
+      touchFire.classList.remove('is-pressed');
+    });
+    touchFire.addEventListener('touchcancel', function () {
+      touchFiring = false;
+      touchFire.classList.remove('is-pressed');
+    });
+  }
+  if (touchReload) {
+    touchReload.addEventListener('touchstart', function (e) {
+      ensureAudio();
+      reloadWeapon();
+      e.preventDefault();
+    }, { passive: false });
+  }
+  if (touchSwitch) {
+    touchSwitch.addEventListener('touchstart', function (e) {
+      ensureAudio();
+      weaponIdx = weaponIdx === 0 ? 1 : 0;
+      reloading = false;
+      updateHUD();
+      e.preventDefault();
+    }, { passive: false });
+  }
 
   resize();
   updateHUD();

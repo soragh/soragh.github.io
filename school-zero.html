@@ -51,6 +51,25 @@ sitemap: false
     </div>
   </div>
 
+  <!-- Mobile Touch Controls (auto-shown on touch devices) -->
+  <div id="touch-controls" class="touch-controls" aria-label="Touch controls" hidden>
+    <div id="joy-zone" class="joy-zone" aria-label="Movement joystick">
+      <div class="joy-base">
+        <div id="joy-knob" class="joy-knob"></div>
+      </div>
+    </div>
+
+    <div id="look-zone" class="look-zone" aria-label="Touch look area"></div>
+
+    <div class="touch-actions">
+      <div class="touch-actions__row">
+        <button id="touch-switch" class="touch-btn touch-btn--sm" type="button" aria-label="Switch weapon">1/2</button>
+        <button id="touch-reload" class="touch-btn touch-btn--sm" type="button" aria-label="Reload">R</button>
+      </div>
+      <button id="touch-fire" class="touch-btn touch-btn--fire" type="button" aria-label="Fire weapon">FIRE</button>
+    </div>
+  </div>
+
   <!-- Start / Pause Overlay -->
   <div id="start-overlay" class="fps-overlay">
     <div class="overlay-card">
