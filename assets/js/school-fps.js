@@ -412,7 +412,9 @@
       speed: 1.05 + Math.min(1.6, wave * 0.14) + Math.random() * 0.25,
       hitFlash: 0,
       phase: Math.random() * Math.PI * 2,
-      attackCd: 0
+      attackCd: 0,
+      variant: Math.random() < 0.5 ? 0 : 1, // 0 = trousers, 1 = pleated skirt
+      hairStyle: Math.floor(Math.random() * 2)
     });
   }
 
@@ -806,29 +808,144 @@
       var sy = halfH - sprH * 0.44 + bobY;
 
       var flash = z.hitFlash > 0;
+      var stride = Math.sin(z.phase) * sprW * 0.08;
+      var armLift = Math.cos(z.phase) * sprH * 0.025;
+      var skin = flash ? '#ffffff' : '#859684';
+      var skinDark = flash ? '#fde68a' : '#5e6f5d';
+      var blazer = flash ? '#fef08a' : '#1d2b44';
+      var blazerDark = flash ? '#f59e0b' : '#131d30';
+      var shirt = flash ? '#ffffff' : '#d8dde3';
+      var tie = flash ? '#fb923c' : '#8f2432';
+      var pants = flash ? '#fde68a' : '#232833';
+      var hair = flash ? '#fef08a' : '#1c1816';
+
       ctx.save();
       ctx.translate(screenX + shamble, sy);
+      ctx.rotate(Math.sin(z.phase * 0.5) * 0.045);
 
-      // Torso / tattered school hoodie
-      ctx.fillStyle = flash ? '#fef08a' : '#2a332e';
-      ctx.fillRect(-sprW * 0.34, sprH * 0.28, sprW * 0.68, sprH * 0.44);
-      // Legs
-      ctx.fillStyle = flash ? '#fde68a' : '#1b1f26';
-      ctx.fillRect(-sprW * 0.26, sprH * 0.72, sprW * 0.2, sprH * 0.28);
-      ctx.fillRect(sprW * 0.06, sprH * 0.72, sprW * 0.2, sprH * 0.28);
-      // Reaching arms
-      ctx.fillStyle = flash ? '#ffffff' : '#657a67';
-      ctx.fillRect(-sprW * 0.5, sprH * 0.30, sprW * 0.18, sprH * 0.16);
-      ctx.fillRect(sprW * 0.32, sprH * 0.30, sprW * 0.18, sprH * 0.16);
-      // Head
-      ctx.fillStyle = flash ? '#ffffff' : '#7b947c';
+      // Ground contact shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
       ctx.beginPath();
-      ctx.arc(0, sprH * 0.17, sprW * 0.24, 0, Math.PI * 2);
+      ctx.ellipse(0, sprH * 0.99, sprW * 0.34, sprH * 0.04, 0, 0, Math.PI * 2);
       ctx.fill();
-      // Glowing eyes
+
+      // Legs & school shoes (animated stride)
+      if (z.variant === 0) {
+        // Tailored charcoal trousers
+        ctx.fillStyle = pants;
+        ctx.fillRect(-sprW * 0.22 + stride * 0.4, sprH * 0.62, sprW * 0.17, sprH * 0.32);
+        ctx.fillRect(sprW * 0.05 - stride * 0.4, sprH * 0.62, sprW * 0.17, sprH * 0.32);
+      } else {
+        // Pleated skirt + bare legs + white school socks
+        ctx.fillStyle = skinDark;
+        ctx.fillRect(-sprW * 0.20 + stride * 0.4, sprH * 0.72, sprW * 0.14, sprH * 0.15);
+        ctx.fillRect(sprW * 0.06 - stride * 0.4, sprH * 0.72, sprW * 0.14, sprH * 0.15);
+        ctx.fillStyle = shirt;
+        ctx.fillRect(-sprW * 0.20 + stride * 0.4, sprH * 0.86, sprW * 0.14, sprH * 0.08);
+        ctx.fillRect(sprW * 0.06 - stride * 0.4, sprH * 0.86, sprW * 0.14, sprH * 0.08);
+        ctx.fillStyle = '#182235';
+        ctx.beginPath();
+        ctx.moveTo(-sprW * 0.27, sprH * 0.60);
+        ctx.lineTo(sprW * 0.27, sprH * 0.60);
+        ctx.lineTo(sprW * 0.34, sprH * 0.76);
+        ctx.lineTo(-sprW * 0.34, sprH * 0.76);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Dark school shoes
+      ctx.fillStyle = '#0e1116';
+      ctx.fillRect(-sprW * 0.24 + stride * 0.4, sprH * 0.93, sprW * 0.21, sprH * 0.06);
+      ctx.fillRect(sprW * 0.04 - stride * 0.4, sprH * 0.93, sprW * 0.21, sprH * 0.06);
+
+      // Shoulders & navy school blazer torso
+      ctx.fillStyle = blazer;
+      ctx.beginPath();
+      ctx.moveTo(-sprW * 0.34, sprH * 0.30);
+      ctx.lineTo(sprW * 0.34, sprH * 0.30);
+      ctx.lineTo(sprW * 0.28, sprH * 0.63);
+      ctx.lineTo(-sprW * 0.28, sprH * 0.63);
+      ctx.closePath();
+      ctx.fill();
+
+      // Blazer lapels / subtle edge shading
+      ctx.fillStyle = blazerDark;
+      ctx.fillRect(-sprW * 0.34, sprH * 0.30, sprW * 0.07, sprH * 0.30);
+      ctx.fillRect(sprW * 0.27, sprH * 0.30, sprW * 0.07, sprH * 0.30);
+
+      // Crisp white school shirt V-front
+      ctx.fillStyle = shirt;
+      ctx.beginPath();
+      ctx.moveTo(-sprW * 0.13, sprH * 0.29);
+      ctx.lineTo(sprW * 0.13, sprH * 0.29);
+      ctx.lineTo(0, sprH * 0.50);
+      ctx.closePath();
+      ctx.fill();
+
+      // Striped school tie (burgundy & gold)
+      ctx.fillStyle = tie;
+      ctx.beginPath();
+      ctx.moveTo(-sprW * 0.032, sprH * 0.31);
+      ctx.lineTo(sprW * 0.032, sprH * 0.31);
+      ctx.lineTo(sprW * 0.048, sprH * 0.50);
+      ctx.lineTo(0, sprH * 0.55);
+      ctx.lineTo(-sprW * 0.048, sprH * 0.50);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#f0b429';
+      ctx.fillRect(-sprW * 0.035, sprH * 0.39, sprW * 0.07, Math.max(1.5, sprH * 0.018));
+
+      // Small gold school crest badge on blazer chest
+      ctx.fillStyle = '#f0b429';
+      ctx.fillRect(sprW * 0.13, sprH * 0.39, sprW * 0.07, sprH * 0.055);
+
+      // Reaching blazer sleeves + undead hands
+      ctx.fillStyle = blazer;
+      ctx.fillRect(-sprW * 0.48, sprH * 0.31 + armLift, sprW * 0.16, sprH * 0.22);
+      ctx.fillRect(sprW * 0.32, sprH * 0.31 - armLift, sprW * 0.16, sprH * 0.22);
+      ctx.fillStyle = skin;
+      ctx.beginPath();
+      ctx.ellipse(-sprW * 0.42, sprH * 0.54 + armLift, sprW * 0.075, sprH * 0.055, 0, 0, Math.PI * 2);
+      ctx.ellipse(sprW * 0.42, sprH * 0.54 - armLift, sprW * 0.075, sprH * 0.055, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Neck
+      ctx.fillStyle = skinDark;
+      ctx.fillRect(-sprW * 0.08, sprH * 0.24, sprW * 0.16, sprH * 0.08);
+
+      // Human-proportioned head (slightly oval)
+      ctx.fillStyle = skin;
+      ctx.beginPath();
+      ctx.ellipse(0, sprH * 0.16, sprW * 0.19, sprH * 0.115, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ears
+      ctx.fillStyle = skinDark;
+      ctx.fillRect(-sprW * 0.21, sprH * 0.14, sprW * 0.04, sprH * 0.05);
+      ctx.fillRect(sprW * 0.17, sprH * 0.14, sprW * 0.04, sprH * 0.05);
+
+      // Dark messy hair
+      ctx.fillStyle = hair;
+      ctx.beginPath();
+      ctx.ellipse(0, sprH * 0.10, sprW * 0.20, sprH * 0.07, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+      if (z.hairStyle === 1) {
+        ctx.fillRect(-sprW * 0.20, sprH * 0.10, sprW * 0.06, sprH * 0.12);
+        ctx.fillRect(sprW * 0.14, sprH * 0.10, sprW * 0.06, sprH * 0.12);
+      }
+
+      // Sunken eye sockets + glowing amber eyes
+      ctx.fillStyle = '#1f241f';
+      ctx.fillRect(-sprW * 0.115, sprH * 0.135, sprW * 0.085, sprH * 0.04);
+      ctx.fillRect(sprW * 0.03, sprH * 0.135, sprW * 0.085, sprH * 0.04);
       ctx.fillStyle = flash ? '#f97316' : '#f0b429';
-      ctx.fillRect(-sprW * 0.11, sprH * 0.14, Math.max(2, sprW * 0.07), Math.max(2, sprH * 0.035));
-      ctx.fillRect(sprW * 0.04, sprH * 0.14, Math.max(2, sprW * 0.07), Math.max(2, sprH * 0.035));
+      ctx.fillRect(-sprW * 0.09, sprH * 0.145, Math.max(2, sprW * 0.04), Math.max(1.8, sprH * 0.022));
+      ctx.fillRect(sprW * 0.05, sprH * 0.145, Math.max(2, sprW * 0.04), Math.max(1.8, sprH * 0.022));
+
+      // Subtle nose shadow & parted undead mouth
+      ctx.fillStyle = skinDark;
+      ctx.fillRect(-sprW * 0.015, sprH * 0.165, sprW * 0.03, sprH * 0.03);
+      ctx.fillStyle = '#2a1818';
+      ctx.fillRect(-sprW * 0.065, sprH * 0.21, sprW * 0.13, Math.max(2, sprH * 0.028));
 
       // Mini health bar if damaged
       if (z.hp < z.maxHp) {
