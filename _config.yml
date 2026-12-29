@@ -67,6 +67,10 @@ defaults:
       layout: "default"
       image: /assets/images/og-image.png
   - scope:
+      path: "google0aadee96bb0e2c9a.html"
+    values:
+      sitemap: false
+  - scope:
       path: ""
       type: "work"
     values:

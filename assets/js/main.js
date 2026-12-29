@@ -266,10 +266,10 @@ setTimeout(updateMessageField, 0);
 });
 form.addEventListener('submit', function (event) {
 var endpoint = (form.getAttribute('action') || '').trim();
-if (endpoint.indexOf('YOUR_FORM_ID') !== -1 || endpoint.indexOf('https://formspree.io/') !== 0) {
+if (endpoint.indexOf('https://formspree.io/') !== 0) {
 event.preventDefault();
 status.className = 'form-status is-error';
-status.textContent = 'Form endpoint not configured yet. Please replace YOUR_FORM_ID in _config.yml or use the email/booking links.';
+status.textContent = 'Form endpoint is temporarily unavailable. Please use the email or booking links.';
 return;
 }
 event.preventDefault();
