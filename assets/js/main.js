@@ -1,7 +1,55 @@
 (function () {
-var mainScript = document.currentScript || document.querySelector('script[src*="main.js"]');
-var baseUrl = (mainScript && mainScript.getAttribute('data-baseurl')) || '';
-function loadAmbientScript(src) {
+  var mainScript = document.currentScript || document.querySelector('script[src*="main.js"]');
+  var baseUrl = (mainScript && mainScript.getAttribute('data-baseurl')) || '';
+
+  // Secret Easter Egg: click the homepage logo 7 times continuously to unlock Mi-Zynyx
+  var brandLink = document.querySelector('.brand');
+  var isHome = window.location.pathname === (baseUrl + '/') || window.location.pathname === (baseUrl + '/index.html') || window.location.pathname === '/';
+  if (brandLink && isHome) {
+    var eggClicks = 0;
+    var eggResetTimer = null;
+    var toastTimer = null;
+    var toastEl = null;
+
+    function showEggToast(msg) {
+      if (!toastEl) {
+        toastEl = document.createElement('div');
+        toastEl.className = 'egg-toast';
+        toastEl.setAttribute('role', 'status');
+        toastEl.setAttribute('aria-live', 'polite');
+        document.body.appendChild(toastEl);
+      }
+      toastEl.textContent = msg;
+      toastEl.classList.add('is-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toastEl.classList.remove('is-visible');
+      }, 1600);
+    }
+
+    brandLink.addEventListener('click', function (e) {
+      e.preventDefault();
+      eggClicks++;
+      clearTimeout(eggResetTimer);
+      eggResetTimer = setTimeout(function () {
+        eggClicks = 0;
+      }, 1800);
+
+      if (eggClicks >= 7) {
+        eggClicks = 0;
+        clearTimeout(eggResetTimer);
+        showEggToast('Opening Mi-Zynyx...');
+        setTimeout(function () {
+          window.location.assign(baseUrl + '/mi-zynyx/');
+        }, 280);
+      } else if (eggClicks >= 3) {
+        var remaining = 7 - eggClicks;
+        showEggToast(remaining === 1 ? '1 tap away from a secret...' : remaining + ' taps away from a secret...');
+      }
+    });
+  }
+
+  function loadAmbientScript(src) {
 var s = document.createElement('script');
 s.src = src;
 s.defer = true;
