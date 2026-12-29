@@ -57,11 +57,15 @@ collections:
     output: true
     permalink: /work/:name/
 
+twitter:
+  card: summary_large_image
+
 defaults:
   - scope:
       path: ""
     values:
       layout: "default"
+      image: /assets/images/og-image.png
   - scope:
       path: ""
       type: "work"
