@@ -38,6 +38,10 @@
   var touchReload = document.getElementById('touch-reload');
   var touchSwitch = document.getElementById('touch-switch');
 
+  var fpsShell = document.getElementById('fps-shell');
+  var fsBtn = document.getElementById('fullscreen-btn');
+  var overlayFsBtn = document.getElementById('overlay-fs-btn');
+
   var isTouchDevice =
     ('ontouchstart' in window) ||
     (navigator.maxTouchPoints > 0) ||
@@ -279,12 +283,64 @@
   }
 
   function resize() {
-    var w = Math.min(window.innerWidth, 1280);
-    var h = Math.min(window.innerHeight, 720);
+    if (!fpsShell) return;
+    var rect = fpsShell.getBoundingClientRect();
+    var w = Math.max(320, Math.min(Math.floor(rect.width || window.innerWidth), 1280));
+    var h = Math.max(240, Math.min(Math.floor(rect.height || window.innerHeight), 720));
     canvas.width = w;
     canvas.height = h;
     if (zBuffer.length !== w) zBuffer = new Float32Array(w);
   }
+
+  function isFullscreenActive() {
+    return document.fullscreenElement === fpsShell ||
+           document.webkitFullscreenElement === fpsShell ||
+           (fpsShell && fpsShell.classList.contains('is-fullscreen'));
+  }
+
+  function updateFsLabels() {
+    var active = isFullscreenActive();
+    var label = active ? 'Exit Fullscreen' : 'Fullscreen';
+    if (fsBtn) fsBtn.textContent = label;
+    if (overlayFsBtn) overlayFsBtn.textContent = label;
+  }
+
+  function toggleFullscreen() {
+    if (!fpsShell) return;
+    if (isFullscreenActive()) {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(function () {});
+      } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
+      }
+      fpsShell.classList.remove('is-fullscreen');
+    } else {
+      if (fpsShell.requestFullscreen) {
+        fpsShell.requestFullscreen().catch(function () {
+          fpsShell.classList.add('is-fullscreen');
+        });
+      } else if (fpsShell.webkitRequestFullscreen) {
+        fpsShell.webkitRequestFullscreen();
+      } else {
+        fpsShell.classList.add('is-fullscreen');
+      }
+    }
+    setTimeout(function () {
+      updateFsLabels();
+      resize();
+    }, 80);
+  }
+
+  if (fsBtn) fsBtn.addEventListener('click', toggleFullscreen);
+  if (overlayFsBtn) overlayFsBtn.addEventListener('click', toggleFullscreen);
+  document.addEventListener('fullscreenchange', function () {
+    updateFsLabels();
+    resize();
+  });
+  document.addEventListener('webkitfullscreenchange', function () {
+    updateFsLabels();
+    resize();
+  });
 
   function showWaveBanner(text) {
     waveBanner.textContent = text;
@@ -817,17 +873,21 @@
   // Controls
   window.addEventListener('resize', resize);
   window.addEventListener('keydown', function (e) {
-    keys[e.code] = true;
-    if (e.code === 'Space') {
+    if (state === 'playing' && e.code === 'Space') {
       e.preventDefault();
       fireWeapon();
-    } else if (e.code === 'KeyR') {
+    } else if (e.code === 'Escape' && fpsShell && fpsShell.classList.contains('is-fullscreen')) {
+      fpsShell.classList.remove('is-fullscreen');
+      updateFsLabels();
+      resize();
+    } else if (state === 'playing' && e.code === 'KeyR') {
       reloadWeapon();
-    } else if (e.code === 'Digit1') {
+    } else if (state === 'playing' && e.code === 'Digit1') {
       weaponIdx = 0; reloading = false; updateHUD();
-    } else if (e.code === 'Digit2') {
+    } else if (state === 'playing' && e.code === 'Digit2') {
       weaponIdx = 1; reloading = false; updateHUD();
     }
+    keys[e.code] = true;
   });
   window.addEventListener('keyup', function (e) {
     keys[e.code] = false;
