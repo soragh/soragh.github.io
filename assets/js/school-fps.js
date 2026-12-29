@@ -369,6 +369,7 @@
   var score = 0;
   var kills = 0;
   var zombies = [];
+  var pickups = [];
   var particles = [];
   var spawnQueue = 0;
   var spawnTimer = 0;
@@ -512,6 +513,7 @@
     score = 0;
     kills = 0;
     zombies = [];
+    pickups = [];
     particles = [];
     waveDelay = 0;
     hitCooldown = 0;
@@ -601,6 +603,15 @@
         if (hitZombie.hp <= 0) {
           kills++;
           score += 100 + wave * 10;
+          // 28% chance to drop a random medkit pickup
+          if (Math.random() < 0.28 && pickups.length < 4) {
+            pickups.push({
+              x: hitZombie.x,
+              y: hitZombie.y,
+              phase: Math.random() * Math.PI * 2,
+              heal: 25
+            });
+          }
           var idx = zombies.indexOf(hitZombie);
           if (idx !== -1) zombies.splice(idx, 1);
         }
@@ -693,8 +704,23 @@
       waveDelay += dt;
       if (waveDelay >= 1.6) {
         waveDelay = 0;
-        player.hp = Math.min(100, player.hp + 20);
+        // Restore +10% of max health at the end of each wave
+        player.hp = Math.min(100, player.hp + 10);
         startWave(wave + 1);
+        showWaveBanner('WAVE ' + wave + '  •  +10% HP');
+        updateHUD();
+      }
+    }
+
+    // Health pack pickups
+    for (var pk = pickups.length - 1; pk >= 0; pk--) {
+      var item = pickups[pk];
+      item.phase += dt * 3.8;
+      if (Math.hypot(item.x - player.x, item.y - player.y) < 0.65 && player.hp < 100) {
+        player.hp = Math.min(100, player.hp + item.heal);
+        playTone(580, 0.16, 0.09);
+        showWaveBanner('MEDKIT +' + item.heal + ' HP');
+        pickups.splice(pk, 1);
         updateHUD();
       }
     }
@@ -873,6 +899,43 @@
         ctx.fillStyle = 'rgba(5, 7, 10, ' + shade.toFixed(2) + ')';
         ctx.fillRect(x, drawStart, strip, wallH);
       }
+    }
+
+    // Draw floating 3D medkit pickups
+    for (var pIdx = 0; pIdx < pickups.length; pIdx++) {
+      var mk = pickups[pIdx];
+      var mdx = mk.x - player.x;
+      var mdy = mk.y - player.y;
+      var mDist = Math.hypot(mdx, mdy);
+      if (mDist < 0.25) continue;
+      var mAng = Math.atan2(mdy, mdx) - player.angle;
+      while (mAng > Math.PI) mAng -= Math.PI * 2;
+      while (mAng < -Math.PI) mAng += Math.PI * 2;
+      if (Math.abs(mAng) > FOV * 0.68) continue;
+      var msx = W / 2 + Math.tan(mAng) / Math.tan(FOV / 2) * (W / 2);
+      var mCol = Math.max(0, Math.min(W - 1, Math.floor(msx)));
+      if (mDist > zBuffer[mCol] + 0.1) continue;
+      var mSize = Math.min(H * 0.24, (H / mDist) * 0.22);
+      var mBob = Math.sin(mk.phase) * mSize * 0.14;
+      var msy = halfH + (H / mDist) * 0.26 + bobY + mBob;
+      ctx.save();
+      ctx.translate(msx, msy);
+      // Soft green glow
+      ctx.fillStyle = 'rgba(34, 197, 94, 0.22)';
+      ctx.beginPath();
+      ctx.arc(0, 0, mSize * 0.85, 0, Math.PI * 2);
+      ctx.fill();
+      // White medkit box
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(-mSize * 0.55, -mSize * 0.42, mSize * 1.1, mSize * 0.84);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = Math.max(1, mSize * 0.06);
+      ctx.strokeRect(-mSize * 0.55, -mSize * 0.42, mSize * 1.1, mSize * 0.84);
+      // Green cross
+      ctx.fillStyle = '#16a34a';
+      ctx.fillRect(-mSize * 0.12, -mSize * 0.28, mSize * 0.24, mSize * 0.56);
+      ctx.fillRect(-mSize * 0.28, -mSize * 0.12, mSize * 0.56, mSize * 0.24);
+      ctx.restore();
     }
 
     // Draw zombies sorted back-to-front
@@ -1156,6 +1219,12 @@
           mctx.fillRect(x * cellW, y * cellH, cellW - 0.5, cellH - 0.5);
         }
       }
+    }
+
+    // Health pickups on radar
+    mctx.fillStyle = '#22c55e';
+    for (var mi = 0; mi < pickups.length; mi++) {
+      mctx.fillRect(pickups[mi].x * cellW - 2, pickups[mi].y * cellH - 2, 4, 4);
     }
 
     // Zombies
