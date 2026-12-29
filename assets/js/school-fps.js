@@ -409,7 +409,7 @@
       y: spot.y + (Math.random() - 0.5) * 0.6,
       hp: maxHp,
       maxHp: maxHp,
-      speed: 1.05 + Math.min(1.6, wave * 0.14) + Math.random() * 0.25,
+      speed: 0.55 + Math.min(0.85, wave * 0.08) + Math.random() * 0.14,
       hitFlash: 0,
       phase: Math.random() * Math.PI * 2,
       attackCd: 0,
@@ -898,15 +898,41 @@
       ctx.fillStyle = '#f0b429';
       ctx.fillRect(sprW * 0.13, sprH * 0.39, sprW * 0.07, sprH * 0.055);
 
-      // Reaching blazer sleeves + undead hands
+      // Traditional outstretched zombie arms reaching straight forward toward the player
+      var reachL = armLift * 0.9;
+      var reachR = -armLift * 0.9;
+      // Left upper sleeve extending forward from shoulder
       ctx.fillStyle = blazer;
-      ctx.fillRect(-sprW * 0.48, sprH * 0.31 + armLift, sprW * 0.16, sprH * 0.22);
-      ctx.fillRect(sprW * 0.32, sprH * 0.31 - armLift, sprW * 0.16, sprH * 0.22);
+      ctx.beginPath();
+      ctx.moveTo(-sprW * 0.34, sprH * 0.31);
+      ctx.lineTo(-sprW * 0.21, sprH * 0.33);
+      ctx.lineTo(-sprW * 0.18, sprH * 0.45 + reachL);
+      ctx.lineTo(-sprW * 0.33, sprH * 0.46 + reachL);
+      ctx.closePath();
+      ctx.fill();
+      // Right upper sleeve extending forward from shoulder
+      ctx.beginPath();
+      ctx.moveTo(sprW * 0.34, sprH * 0.31);
+      ctx.lineTo(sprW * 0.21, sprH * 0.33);
+      ctx.lineTo(sprW * 0.18, sprH * 0.45 + reachR);
+      ctx.lineTo(sprW * 0.33, sprH * 0.46 + reachR);
+      ctx.closePath();
+      ctx.fill();
+      // White shirt cuff rims at the front
+      ctx.fillStyle = shirt;
+      ctx.fillRect(-sprW * 0.32, sprH * 0.44 + reachL, sprW * 0.14, sprH * 0.025);
+      ctx.fillRect(sprW * 0.18, sprH * 0.44 + reachR, sprW * 0.14, sprH * 0.025);
+      // Foreshortened reaching hands & clawed fingers right in front of the chest
       ctx.fillStyle = skin;
       ctx.beginPath();
-      ctx.ellipse(-sprW * 0.42, sprH * 0.54 + armLift, sprW * 0.075, sprH * 0.055, 0, 0, Math.PI * 2);
-      ctx.ellipse(sprW * 0.42, sprH * 0.54 - armLift, sprW * 0.075, sprH * 0.055, 0, 0, Math.PI * 2);
+      ctx.ellipse(-sprW * 0.25, sprH * 0.48 + reachL, sprW * 0.085, sprH * 0.055, 0, 0, Math.PI * 2);
+      ctx.ellipse(sprW * 0.25, sprH * 0.48 + reachR, sprW * 0.085, sprH * 0.055, 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.fillStyle = skinDark;
+      for (var fi = -1; fi <= 1; fi++) {
+        ctx.fillRect(-sprW * 0.25 + fi * sprW * 0.045 - 1, sprH * 0.51 + reachL, Math.max(1.5, sprW * 0.022), sprH * 0.04);
+        ctx.fillRect(sprW * 0.25 + fi * sprW * 0.045 - 1, sprH * 0.51 + reachR, Math.max(1.5, sprW * 0.022), sprH * 0.04);
+      }
 
       // Neck
       ctx.fillStyle = skinDark;
