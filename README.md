@@ -2,6 +2,20 @@
 
 Live site: **[https://soragh.github.io](https://soragh.github.io)**
 
+## Preview URLs
+
+| View | Live (GitHub Pages) | Local (`jekyll serve`) |
+|---|---|---|
+| Homepage | https://soragh.github.io/ | http://127.0.0.1:4000/ |
+| Winter Snow | https://soragh.github.io/?season=winter | http://127.0.0.1:4000/?season=winter |
+| Fall Leaves | https://soragh.github.io/?season=fall | http://127.0.0.1:4000/?season=fall |
+| Seasonal Off | https://soragh.github.io/?season=off | http://127.0.0.1:4000/?season=off |
+| Writing | https://soragh.github.io/writing/ | http://127.0.0.1:4000/writing/ |
+| Case Study — Data Extraction | https://soragh.github.io/work/data-extraction-platform/ | http://127.0.0.1:4000/work/data-extraction-platform/ |
+| Case Study — Operations Automation | https://soragh.github.io/work/scaling-engineering-delivery/ | http://127.0.0.1:4000/work/scaling-engineering-delivery/ |
+| Terms & Cookie Notice | https://soragh.github.io/terms/ | http://127.0.0.1:4000/terms/ |
+| Interactive 404 Page | https://soragh.github.io/404.html | http://127.0.0.1:4000/404.html |
+
 A fast, security-hardened, SEO-ready Jekyll personal website built for **GitHub Pages**, designed with a **Dark Knight** (obsidian, gunmetal & tactical gold) Material Design 3 Expressive aesthetic and smoked frosted-glass cards.
 
 ## Features
