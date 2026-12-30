@@ -3,7 +3,7 @@
    Only registered after the visitor accepts cookies.
    ========================================================================== */
 
-var CACHE_NAME = 'soragh-pwa-v1';
+var CACHE_NAME = 'soragh-pwa-v2';
 var OFFLINE_GAME_URL = '/minigames/';
 var PRECACHE_URLS = [
   '/',

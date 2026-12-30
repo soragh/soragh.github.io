@@ -1,6 +1,100 @@
 (function () {
 var mainScript = document.currentScript || document.querySelector('script[src*="main.js"]');
 var baseUrl = (mainScript && mainScript.getAttribute('data-baseurl')) || '';
+var gtmId = ((mainScript && mainScript.getAttribute('data-gtm-id')) || '').trim();
+var gtmLoaded = false;
+var visitorKeys = ['sr_visitor_id', 'sr_visit_count', 'sr_first_seen'];
+function generateVisitorId() {
+if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+return window.crypto.randomUUID();
+}
+if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+var bytes = new Uint8Array(16);
+window.crypto.getRandomValues(bytes);
+bytes[6] = (bytes[6] & 15) | 64;
+bytes[8] = (bytes[8] & 63) | 128;
+var hex = Array.prototype.map.call(bytes, function (b) {
+return ('0' + b.toString(16)).slice(-2);
+}).join('');
+return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20);
+}
+return 'v-' + Date.now().toString(36);
+}
+function ensureDataLayer() {
+window.dataLayer = window.dataLayer || [];
+if (typeof window.gtag !== 'function') {
+window.gtag = function () {
+window.dataLayer.push(arguments);
+};
+}
+return window.dataLayer;
+}
+function pushEvent(payload) {
+if (getCookieChoice() !== 'accepted') return;
+ensureDataLayer().push(payload);
+}
+function clearVisitorState() {
+visitorKeys.forEach(function (k) {
+try { localStorage.removeItem(k); } catch (e) {}
+});
+try { sessionStorage.removeItem('sr_session_active'); } catch (e) {}
+}
+function logVisitorState() {
+var visitorId = null;
+var firstSeen = null;
+var visitCount = 1;
+var isNew = true;
+var sessionActive = false;
+try {
+visitorId = localStorage.getItem('sr_visitor_id');
+firstSeen = localStorage.getItem('sr_first_seen');
+var storedCount = parseInt(localStorage.getItem('sr_visit_count'), 10);
+sessionActive = sessionStorage.getItem('sr_session_active') === '1';
+if (visitorId && !isNaN(storedCount) && storedCount >= 1) {
+if (sessionActive) {
+visitCount = storedCount;
+isNew = storedCount === 1;
+} else {
+visitCount = storedCount + 1;
+isNew = false;
+localStorage.setItem('sr_visit_count', String(visitCount));
+}
+} else {
+visitorId = generateVisitorId();
+firstSeen = new Date().toISOString();
+visitCount = 1;
+isNew = true;
+localStorage.setItem('sr_visitor_id', visitorId);
+localStorage.setItem('sr_first_seen', firstSeen);
+localStorage.setItem('sr_visit_count', '1');
+}
+sessionStorage.setItem('sr_session_active', '1');
+} catch (e) {
+return;
+}
+pushEvent({
+event: 'visitor_logged',
+visitor_type: isNew ? 'new' : 'returning',
+visitor_id: visitorId,
+visit_count: visitCount,
+first_seen: firstSeen,
+page_path: window.location.pathname,
+page_title: document.title,
+referrer: document.referrer || '(direct)'
+});
+}
+function loadGtm() {
+if (gtmLoaded || !/^GTM-[A-Z0-9]+$/.test(gtmId)) return;
+gtmLoaded = true;
+var dl = ensureDataLayer();
+dl.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+window.gtag('js', new Date());
+var s = document.createElement('script');
+s.async = true;
+s.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(gtmId);
+document.head.appendChild(s);
+logVisitorState();
+}
 var brandLink = document.querySelector('.brand');
 var isHome = window.location.pathname === (baseUrl + '/') || window.location.pathname === (baseUrl + '/index.html') || window.location.pathname === '/';
 if (brandLink && isHome) {
@@ -109,13 +203,18 @@ cookieBanner.hidden = true;
 syncPwaWithConsent(value);
 }
 function syncPwaWithConsent(choice) {
-if (!('serviceWorker' in navigator)) return;
 if (choice === 'accepted') {
+loadGtm();
+if ('serviceWorker' in navigator) {
 navigator.serviceWorker.register(baseUrl + '/sw.js', { scope: baseUrl + '/' }).catch(function () {});
+}
 } else if (choice === 'declined') {
+clearVisitorState();
+if ('serviceWorker' in navigator) {
 navigator.serviceWorker.getRegistrations().then(function (regs) {
 regs.forEach(function (reg) { reg.unregister(); });
 }).catch(function () {});
+}
 if ('caches' in window) {
 caches.keys().then(function (keys) {
 keys.forEach(function (k) {
@@ -224,6 +323,11 @@ carousel.addEventListener('focusout', startAuto);
 startAuto();
 });
 var inquirySelect = document.getElementById('inquiry_type');
+document.querySelectorAll('a[href*="cal.com/"]').forEach(function (el) {
+el.addEventListener('click', function () {
+pushEvent({ event: 'lead_booking_click', link_url: el.getAttribute('href') });
+});
+});
 document.querySelectorAll('[data-inquiry]').forEach(function (el) {
 el.addEventListener('click', function () {
 if (inquirySelect) {
@@ -284,7 +388,9 @@ headers: { Accept: 'application/json' }
 })
 .then(function (response) {
 if (response.ok) {
+var selectedInquiry = inquirySelect ? inquirySelect.value : 'unknown';
 form.reset();
+pushEvent({ event: 'lead_form_submit', inquiry_type: selectedInquiry });
 status.className = 'form-status is-success';
 status.textContent = 'Thanks for reaching out! I will get back to you within 1–2 business days.';
 } else {

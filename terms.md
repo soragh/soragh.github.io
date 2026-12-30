@@ -52,7 +52,7 @@ permalink: /terms/
       <ul>
         <li><strong>Essential storage:</strong> Remembering your cookie consent choice (<code>accepted</code> or <code>declined</code>).</li>
         <li><strong>Offline / PWA caching (if accepted):</strong> Enabling the site as an installable Progressive Web App and caching core pages plus the offline mini-game so you can still play when disconnected.</li>
-        <li><strong>Optional analytics:</strong> Only enabled if you explicitly accept cookies and if privacy-friendly analytics are configured.</li>
+        <li><strong>Analytics &amp; visitor counting (if accepted):</strong> Loads Google Tag Manager (<code>GTM-W3CRCGGP</code>) and stores an anonymous random visitor ID, first-seen timestamp, and visit count in your browser to distinguish new vs. returning visitors and measure page views, referrers, and lead clicks. No personal data from the contact form is sent to analytics.</li>
       </ul>
       <p>
         You can change your preference at any time using the <strong>Cookie settings</strong>

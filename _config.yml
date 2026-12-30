@@ -39,8 +39,8 @@ social:
   github: "https://github.com/soragh"
   x: ""
 
-# Optional analytics (uncomment and add your Plausible domain or GA4 ID if desired)
-# plausible_domain: "soraghrimal.com"
+# Google Tag Manager (loaded strictly after cookie consent is accepted)
+gtm_id: "GTM-W3CRCGGP"
 
 # Build & GitHub Pages-compatible Plugins
 markdown: kramdown
