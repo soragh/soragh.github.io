@@ -3,7 +3,7 @@
    Only registered after the visitor accepts cookies.
    ========================================================================== */
 
-var CACHE_NAME = 'soragh-pwa-v2';
+var CACHE_NAME = 'soragh-pwa-v3';
 var OFFLINE_GAME_URL = '/minigames/';
 var PRECACHE_URLS = [
   '/',
@@ -60,9 +60,27 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  // Same-origin static assets: cache-first, fall back to network
+  // Same-origin static assets: network-first for code/styles/manifests so
+  // updates apply immediately online; cache-first for static media/icons.
   var url = new URL(req.url);
   if (url.origin === self.location.origin) {
+    var isMutable = /\.(?:js|css|json|webmanifest|xml|txt)$/i.test(url.pathname);
+    if (isMutable) {
+      event.respondWith(
+        fetch(req).then(function (res) {
+          if (res && res.status === 200) {
+            var copy = res.clone();
+            caches.open(CACHE_NAME).then(function (cache) {
+              cache.put(req, copy);
+            });
+          }
+          return res;
+        }).catch(function () {
+          return caches.match(req);
+        })
+      );
+      return;
+    }
     event.respondWith(
       caches.match(req).then(function (cached) {
         if (cached) return cached;
